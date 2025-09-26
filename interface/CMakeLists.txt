@@ -33,7 +33,7 @@ install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include/
     FILES_MATCHING PATTERN "*.hpp" PATTERN "*.h"
 )
 
-# 安装简单协议头文件
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/include/simple_protocol.hpp
+# 安装通信类型头文件
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/include/communication_types.hpp
     DESTINATION include
 )

@@ -1,6 +1,10 @@
+/**
+ * @file simulator_interface.cpp
+ * @brief 仿真器通信接口实现
+ */
+
 #include "simulator_interface.hpp"
 #include "udp_communication.hpp"
-#include "simple_protocol.hpp"
 #include <iostream>
 #include <chrono>
 
@@ -37,7 +41,7 @@ public:
     void send_state(std::shared_ptr<const Data::CartPoleData> data) {
         if (!data) return;
         
-        Protocol::SimulationMessage msg;
+        Communication::SimulationMessage msg;
         msg.time = data->time;
         msg.x = data->state(0);
         msg.x_dot = data->state(1);
@@ -49,6 +53,11 @@ public:
         if (communicator_.send_simulation_state(serialized)) {
             messages_sent_++;
             bytes_sent_ += serialized.size();
+            
+            // 记录最新发送的数据
+            last_sent_time_ = msg.time;
+            last_sent_x_ = msg.x;
+            last_sent_theta_ = msg.theta;
         }
     }
     
@@ -65,15 +74,27 @@ public:
         stats.messages_received = messages_received_;
         stats.send_rate = duration > 0 ? messages_sent_ / duration : 0.0;
         stats.receive_rate = duration > 0 ? messages_received_ / duration : 0.0;
+        
+        // 最新的数据内容
+        stats.last_sent_time = last_sent_time_;
+        stats.last_sent_x = last_sent_x_;
+        stats.last_sent_theta = last_sent_theta_;
+        stats.last_received_force = last_received_force_;
+        stats.last_received_valid = last_received_valid_;
+        
         return stats;
     }
 
 private:
     void handle_control_message(const std::string& message) {
-        Protocol::ControlMessage command;
+        Communication::ControlMessage command;
         if (command.deserialize(message)) {
             messages_received_++;
             bytes_received_ += message.size();
+            
+            // 记录最新接收的控制数据
+            last_received_force_ = command.force;
+            last_received_valid_ = command.is_valid;
             
             if (control_callback_) {
                 control_callback_(command.force, command.is_valid);
@@ -92,6 +113,13 @@ private:
     std::atomic<uint64_t> bytes_sent_{0};
     std::atomic<uint64_t> bytes_received_{0};
     std::chrono::steady_clock::time_point stats_start_time_;
+    
+    // 最新的数据内容
+    std::atomic<double> last_sent_time_{0.0};
+    std::atomic<double> last_sent_x_{0.0};
+    std::atomic<double> last_sent_theta_{0.0};
+    std::atomic<double> last_received_force_{0.0};
+    std::atomic<bool> last_received_valid_{false};
 };
 
 // SimulatorInterface 公共接口实现

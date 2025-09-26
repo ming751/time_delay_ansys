@@ -90,14 +90,23 @@ public:
 private:
     void print_status() {
         auto stats = interface_.get_stats();
+        std::cout << "=== 仿真器状态 ===" << std::endl;
         std::cout << "步数: " << std::setw(6) << step_count_
                   << " | 时间: " << std::fixed << std::setprecision(3) << data_->time
                   << " | x: " << std::setw(8) << std::setprecision(4) << data_->state(0)
                   << " | θ: " << std::setw(8) << std::setprecision(3) << (data_->state(2) * 180.0 / M_PI) << "°"
-                  << " | 力: " << std::setw(8) << std::setprecision(2) << data_->force
-                  << " | 发送: " << std::setw(6) << std::setprecision(1) << stats.send_rate << " Hz"
-                  << " | 接收: " << std::setw(6) << std::setprecision(1) << stats.receive_rate << " Hz"
                   << std::endl;
+        std::cout << "通信: 发送 " << stats.send_rate << " Hz, 接收 " << stats.receive_rate << " Hz"
+                  << " | 发送消息: " << stats.messages_sent
+                  << " | 接收消息: " << stats.messages_received
+                  << std::endl;
+        std::cout << "最新数据: 发送时间=" << std::setprecision(3) << stats.last_sent_time
+                  << ", x=" << std::setprecision(4) << stats.last_sent_x
+                  << ", θ=" << std::setprecision(3) << (stats.last_sent_theta * 180.0 / M_PI) << "°"
+                  << std::endl;
+        std::cout << "控制指令: 力=" << std::setprecision(2) << stats.last_received_force
+                  << ", 有效=" << (stats.last_received_valid ? "是" : "否")
+                  << std::endl << std::endl;
     }
     
     std::shared_ptr<Data::CartPoleData> data_;

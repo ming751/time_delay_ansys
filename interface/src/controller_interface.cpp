@@ -1,6 +1,10 @@
+/**
+ * @file controller_interface.cpp
+ * @brief 控制器通信接口实现
+ */
+
 #include "controller_interface.hpp"
 #include "udp_communication.hpp"
-#include "simple_protocol.hpp"
 #include <iostream>
 #include <chrono>
 
@@ -35,7 +39,7 @@ public:
     }
     
     void send_control(double force, bool is_valid) {
-        Protocol::ControlMessage command;
+        Communication::ControlMessage command;
         command.force = force;
         command.is_valid = is_valid;
         
@@ -43,6 +47,10 @@ public:
         if (communicator_.send_control_command(serialized)) {
             messages_sent_++;
             bytes_sent_ += serialized.size();
+            
+            // 记录最新发送的控制数据
+            last_sent_force_ = force;
+            last_sent_valid_ = is_valid;
         }
     }
     
@@ -59,12 +67,20 @@ public:
         stats.messages_received = messages_received_;
         stats.send_rate = duration > 0 ? messages_sent_ / duration : 0.0;
         stats.receive_rate = duration > 0 ? messages_received_ / duration : 0.0;
+        
+        // 最新的数据内容
+        stats.last_received_time = last_received_time_;
+        stats.last_received_x = last_received_x_;
+        stats.last_received_theta = last_received_theta_;
+        stats.last_sent_force = last_sent_force_;
+        stats.last_sent_valid = last_sent_valid_;
+        
         return stats;
     }
 
 private:
     void handle_simulation_message(const std::string& message) {
-        Protocol::SimulationMessage state;
+        Communication::SimulationMessage state;
         if (state.deserialize(message)) {
             messages_received_++;
             bytes_received_ += message.size();
@@ -74,6 +90,11 @@ private:
                 return; // 忽略重复或过期数据
             }
             last_sim_time_ = state.time;
+            
+            // 记录最新接收的仿真数据
+            last_received_time_ = state.time;
+            last_received_x_ = state.x;
+            last_received_theta_ = state.theta;
             
             if (simulation_callback_) {
                 SimState sim_state;
@@ -101,6 +122,13 @@ private:
     std::atomic<uint64_t> bytes_received_{0};
     std::chrono::steady_clock::time_point stats_start_time_;
     double last_sim_time_ = 0.0;
+    
+    // 最新的数据内容
+    std::atomic<double> last_received_time_{0.0};
+    std::atomic<double> last_received_x_{0.0};
+    std::atomic<double> last_received_theta_{0.0};
+    std::atomic<double> last_sent_force_{0.0};
+    std::atomic<bool> last_sent_valid_{false};
 };
 
 // ControllerInterface 公共接口实现
