@@ -11,6 +11,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Eigen3 REQUIRED)
 
+# 计算工程根目录并默认将安装前缀指向根目录下的 release
+get_filename_component(PROJECT_ROOT "${CMAKE_SOURCE_DIR}" DIRECTORY)
+set(RELEASE_DIR "${PROJECT_ROOT}/release")
+if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+    set(CMAKE_INSTALL_PREFIX "${RELEASE_DIR}" CACHE PATH "Install path prefix" FORCE)
+endif()
+
 add_library(${PROJECT_NAME} SHARED
                 src/data.cpp
                 src/engine.cpp)
@@ -43,5 +50,21 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 endif()
 
 
-# install(TARGETS mysimulation DESTINATION lib)
-# install(DIRECTORY include/ DESTINATION include)
+# 安装规则：将共享库、可执行文件、头文件安装到 release 目录层级
+install(TARGETS ${PROJECT_NAME}
+    RUNTIME DESTINATION bin
+    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION lib
+)
+
+install(TARGETS cartpole_sim
+    RUNTIME DESTINATION bin
+)
+
+install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include/
+    DESTINATION include
+    FILES_MATCHING PATTERN "*.hpp" PATTERN "*.h"
+)
+
+# 设置可执行文件安装后的 RPATH，便于在 bin 中找到 ../lib 下的共享库
+set_target_properties(cartpole_sim PROPERTIES INSTALL_RPATH "$ORIGIN/../lib")

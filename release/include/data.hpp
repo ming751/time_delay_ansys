@@ -15,13 +15,13 @@ namespace Data{
     struct CartPoleModel{
     // 物理属性
     double gravity = 9.8;
-    double mass_cart = 1.0;
+    double mass_cart = 10.0;
     double mass_pole = 0.1;
-    double length_pole = 0.5; // 半杆长
+    double length_pole = 0.2; // 半杆长
 
     // 仿真终止条件
-    double x_threshold = 2.4;
-    double theta_threshold_radians = 12.0 * 3.1415926535 / 180.0;
+    double x_threshold = 100;
+    double theta_threshold_radians = 7500.0 * 3.1415926535 / 180.0;
 
     };
     struct  CartPoleData{
@@ -37,7 +37,7 @@ namespace Data{
     // 在当前时间步施加的控制力 (由控制器设置)
     double force = 0.0;
 
-    double time_step = 0.01;
+    double time_step = 0.001;
 
     };
 
