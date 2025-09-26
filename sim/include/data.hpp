@@ -37,7 +37,7 @@ struct CartPoleModel {
     double length_pole = 0.5;       ///< 摆杆半长 (m)
 
     // 仿真终止条件
-    double x_threshold = 2400.0;       ///< 小车位置阈值 (m)，超出此范围终止
+    double x_threshold = 2400000.0;       ///< 小车位置阈值 (m)，超出此范围终止
     double theta_threshold_radians = 366.0 * M_PI / 180.0;  ///< 摆杆角度阈值 (rad)，约±12°
 };
 
