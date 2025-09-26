@@ -3,38 +3,43 @@
 #include <Eigen/Dense>
 
 using StateVector = Eigen::Vector4d;
+// 定义状态向量为一个 4x1 的双精度浮点数向量
+// 索引对应关系:
+// 0: x (小车位置)
+// 1: x_dot (小车速度)
+// 2: theta (摆杆角度)
+// 3: theta_dot (摆杆角速度)
 
-namespace mysim{
-    class Sim_data{
+namespace Data{
+
+    struct CartPoleModel{
+    // 物理属性
+    double gravity = 9.8;
+    double mass_cart = 1.0;
+    double mass_pole = 0.1;
+    double length_pole = 0.5; // 半杆长
+
+    // 仿真终止条件
+    double x_threshold = 2.4;
+    double theta_threshold_radians = 12.0 * 3.1415926535 / 180.0;
 
     };
+    struct  CartPoleData{
+    
+    const CartPoleModel* model = nullptr; 
 
-// StateVector CartPole::get_derivatives(const StateVector& state, double force) const {
-//     // 从状态向量中提取可读的变量名
-//     // state = [x, x_dot, theta, theta_dot]
-//     double x_dot = state(1);
-//     double theta = state(2);
-//     double theta_dot = state(3);
+   // 核心状态向量 [x, x_dot, theta, theta_dot]
+    StateVector state;
+    
+    // 当前仿真时间
+    double time = 0.0;
+    
+    // 在当前时间步施加的控制力 (由控制器设置)
+    double force = 0.0;
 
-//     double cos_theta = std::cos(theta);
-//     double sin_theta = std::sin(theta);
-//     double total_mass = mass_cart_ + mass_pole_;
-//     double pole_mass_length = mass_pole_ * length_pole_;
+    double time_step = 0.01;
 
-//     // 计算角加速度 theta_ddot
-//     double term1_theta = force + pole_mass_length * theta_dot * theta_dot * sin_theta;
-//     double theta_ddot_numerator = (gravity_ * sin_theta) - (term1_theta * cos_theta / total_mass);
-//     double theta_ddot_denominator = length_pole_ * (4.0/3.0 - (mass_pole_ * cos_theta * cos_theta) / total_mass);
-//     double theta_ddot = theta_ddot_numerator / theta_ddot_denominator;
-
-//     // 计算加速度 x_ddot
-//     double x_ddot = (force + pole_mass_length * (theta_dot * theta_dot * sin_theta - theta_ddot * cos_theta)) / total_mass;
-
-//     // 返回导数向量 [x_dot, x_ddot, theta_dot, theta_ddot]
-//     StateVector derivatives;
-//     derivatives << x_dot, x_ddot, theta_dot, theta_ddot;
-//     return derivatives;
-// }
+    };
 
 }
 
