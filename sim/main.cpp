@@ -1,21 +1,23 @@
 #include "engine.hpp"
-#include"data.hpp"
+#include "data.hpp"
+#include "control_interface.hpp"
+#include "bangbang_controller.hpp"
 #include <string>
-#include <stdexcept>
 #include <iomanip>
 #include <iostream>
 #include <chrono>
 #include <thread>
+#include <memory>
 double to_degrees(double radians) {
     return radians * 180.0 / 3.1415926535;
 }
 
 int main(int argc,char* argv[]){
-    CartPoleData data;
+    auto data = std::make_shared<Data::CartPoleData>();
 
-    data.model = new CartPoleModel();
+    data->model = std::make_shared<Data::CartPoleModel>();
 
-    Engine::reset(&data);
+    Engine::reset(data);
 
     int max_steps = 1000;
     if(argc == 2){
@@ -25,9 +27,13 @@ int main(int argc,char* argv[]){
 
         using clock = std::chrono::steady_clock;
         const auto tick = std::chrono::duration_cast<clock::duration>(
-            std::chrono::duration<double>(data.time_step));
+            std::chrono::duration<double>(data->time_step));
         const auto t0 = clock::now();
         std::size_t step_idx = 0;
+
+        // 配置控制回调与上下文（可替换为任意控制器）
+        Interface::ControlCallback control_cb = &Controller::bangbang_callback;
+        Controller::BangBangConfig control_cfg; // 可自定义参数
 
         while (static_cast<int>(step_idx) < max_steps) {
             // 对齐到真实时间的下一个节拍
@@ -40,22 +46,22 @@ int main(int argc,char* argv[]){
 
             // 打印当前状态（对应节拍时刻的状态）
             std::cout << "Step: " << std::setw(5) << step_idx
-                      << " | Time: " << std::setw(8) << std::fixed << std::setprecision(3) << data.time
+                      << " | Time: " << std::setw(8) << std::fixed << std::setprecision(3) << data->time
                       << " | Real: " << std::setw(8) << std::setprecision(3) << t_real
-                      << " | x: " << std::setw(10) << std::setprecision(6) << data.state(0)
-                      << " | theta: " << std::setw(9) << std::setprecision(3) << to_degrees(data.state(2)) << " deg"
+                      << " | x: " << std::setw(10) << std::setprecision(6) << data->state(0)
+                      << " | theta: " << std::setw(9) << std::setprecision(3) << to_degrees(data->state(2)) << " deg"
                       << std::endl;
 
             // 终止条件
-            if (Engine::is_done(&data)) {
+            if (Engine::is_done(data)) {
                 break;
             }
 
-            // 控制器逻辑
-            data.force = (data.state(2) > 0) ? -10.0 : 10.0;
+            // 控制器逻辑（通过接口回调，与控制器/仿真解耦）
+            Interface::control_step(control_cb, data, &control_cfg);
 
             // 步进一次（固定步长）
-            Engine::step(&data);
+            Engine::step(data);
 
             ++step_idx;
         }

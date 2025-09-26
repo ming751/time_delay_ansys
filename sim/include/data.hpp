@@ -1,6 +1,7 @@
 #pragma once
 #include "engine.hpp"
 #include <Eigen/Dense>
+#include <memory>
 
 using StateVector = Eigen::Vector4d;
 // 定义状态向量为一个 4x1 的双精度浮点数向量
@@ -26,7 +27,7 @@ namespace Data{
     };
     struct  CartPoleData{
     
-    const CartPoleModel* model = nullptr; 
+    std::shared_ptr<const CartPoleModel> model = nullptr; 
 
    // 核心状态向量 [x, x_dot, theta, theta_dot]
     StateVector state;
