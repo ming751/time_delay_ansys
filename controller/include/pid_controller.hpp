@@ -27,7 +27,7 @@ public:
      * @param kd 微分增益
      * @param max_force 最大控制力限制
      */
-    explicit PIDController(double kp = 50.0, double ki = 0.1, double kd = 10.0, double max_force = 20.0)
+    explicit PIDController(double kp = 500.0, double ki = 10, double kd = 50.0, double max_force = 20.0)
         : kp_(kp), ki_(ki), kd_(kd), max_force_(max_force),
           previous_error_(0.0), integral_(0.0), previous_time_(0.0), first_call_(true) {}
     
@@ -40,7 +40,7 @@ public:
         Interface::ControlData ctrl_data;
         
         // 控制目标：摆杆垂直向上（theta = 0）
-        const double error = sim_data.theta; // 角度误差
+        const double error = sim_data.theta - 15 * M_PI / 180.0; // 角度误差
         const double current_time = sim_data.time;
         
         // 首次调用时初始化

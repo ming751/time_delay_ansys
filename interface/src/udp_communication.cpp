@@ -3,8 +3,12 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
+#include <fcntl.h>
+#include <errno.h>
 #include <cstring>
 #include <iostream>
+#include <thread>
+#include <chrono>
 
 namespace Communication {
 
@@ -29,6 +33,19 @@ bool UdpCommunicator::start() {
     int opt = 1;
     if (setsockopt(socket_fd_, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0) {
         std::cerr << "Failed to set socket options" << std::endl;
+        close(socket_fd_);
+        return false;
+    }
+    
+    // 设置socket为非阻塞模式，避免退出时卡住
+    int flags = fcntl(socket_fd_, F_GETFL, 0);
+    if (flags < 0) {
+        std::cerr << "Failed to get socket flags" << std::endl;
+        close(socket_fd_);
+        return false;
+    }
+    if (fcntl(socket_fd_, F_SETFL, flags | O_NONBLOCK) < 0) {
+        std::cerr << "Failed to set socket to non-blocking" << std::endl;
         close(socket_fd_);
         return false;
     }
@@ -60,7 +77,15 @@ void UdpCommunicator::stop() {
     running_.store(false);
     connected_.store(false);
     
+    // 先关闭socket，这会让接收线程更快退出
+    if (socket_fd_ >= 0) {
+        shutdown(socket_fd_, SHUT_RDWR);
+    }
+    
+    // 等待接收线程退出，但设置超时
     if (receive_thread_.joinable()) {
+        // 给线程一些时间优雅退出
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
         receive_thread_.join();
     }
     
@@ -111,9 +136,16 @@ void UdpCommunicator::receive_loop() {
             if (receive_callback_) {
                 receive_callback_(message);
             }
-        } else if (received_bytes < 0 && running_.load()) {
-            std::cerr << "Error receiving data" << std::endl;
-            break;
+        } else if (received_bytes < 0) {
+            if (errno == EAGAIN || errno == EWOULDBLOCK) {
+                // 非阻塞模式下没有数据可读，短暂休眠后继续
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                continue;
+            } else if (running_.load()) {
+                // 其他错误且仍在运行状态
+                std::cerr << "Error receiving data: " << strerror(errno) << std::endl;
+                break;
+            }
         }
     }
 }
