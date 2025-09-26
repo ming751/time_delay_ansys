@@ -16,6 +16,32 @@ endif()
 
 # 查找依赖
 find_package(Eigen3 REQUIRED)
+if(NOT TARGET Eigen3::Eigen)
+    # 如果没有找到现代CMake目标，尝试使用传统方式
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(EIGEN3 QUIET eigen3)
+        if(EIGEN3_FOUND)
+            add_library(Eigen3::Eigen INTERFACE IMPORTED)
+            target_include_directories(Eigen3::Eigen INTERFACE ${EIGEN3_INCLUDE_DIRS})
+        endif()
+    endif()
+    
+    # 最后的备选方案
+    if(NOT TARGET Eigen3::Eigen AND EIGEN3_INCLUDE_DIR)
+        add_library(Eigen3::Eigen INTERFACE IMPORTED)
+        target_include_directories(Eigen3::Eigen INTERFACE ${EIGEN3_INCLUDE_DIR})
+    endif()
+endif()
+
+# 临时注释Protobuf依赖，使用简单协议
+# find_package(Protobuf REQUIRED)
+message(STATUS "使用简单文本协议代替Protobuf进行测试")
+
+# 全局包含目录
+include_directories(${CMAKE_SOURCE_DIR}/interface/include)
+include_directories(${CMAKE_SOURCE_DIR}/sim/include)
+include_directories(${CMAKE_SOURCE_DIR}/controller/include)
 
 # 添加子项目
 add_subdirectory(interface)
@@ -30,4 +56,9 @@ endif()
 # Windows 支持
 if(MSVC)
     add_compile_definitions(_USE_MATH_DEFINES)
+endif()
+
+# 添加数学库链接（Linux需要）
+if(UNIX AND NOT APPLE)
+    link_libraries(m)
 endif()

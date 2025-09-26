@@ -4,7 +4,7 @@
 namespace Engine {
 
 // 内部辅助函数保持不变，但调用它的 step 函数会提供 model
-StateVector get_derivatives(std::shared_ptr<const CartPoleModel> model, const StateVector& state, double force) {
+StateVector get_derivatives(std::shared_ptr<const Data::CartPoleModel> model, const StateVector& state, double force) {
     // ... 此函数内部逻辑无需改变 ...
     double x_dot = state(1);
     double theta = state(2);
@@ -27,7 +27,7 @@ StateVector get_derivatives(std::shared_ptr<const CartPoleModel> model, const St
 // --- 公共引擎接口 (最终简化版) ---
 
 // 步进函数：参数只有一个，即仿真世界本身
-void step(std::shared_ptr<CartPoleData> data) {
+void step(std::shared_ptr<Data::CartPoleData> data) {
     if (!data || !data->model) {
         throw std::runtime_error("Data or its model is null.");
     }
@@ -51,7 +51,7 @@ void step(std::shared_ptr<CartPoleData> data) {
 }
 
 // 重置函数
-void reset(std::shared_ptr<CartPoleData> data) {
+void reset(std::shared_ptr<Data::CartPoleData> data) {
     if (!data) return;
     static std::mt19937 random_generator(std::random_device{}());
     std::uniform_real_distribution<double> dist(-0.05, 0.05);
@@ -63,7 +63,7 @@ void reset(std::shared_ptr<CartPoleData> data) {
 }
 
 // 检查终止条件
-bool is_done(std::shared_ptr<const CartPoleData> data) {
+bool is_done(std::shared_ptr<const Data::CartPoleData> data) {
     if (!data || !data->model) return true;
     
     // 从 data 中获取 model 和 state

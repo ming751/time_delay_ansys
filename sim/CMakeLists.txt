@@ -17,16 +17,22 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 # 链接依赖
 target_link_libraries(${PROJECT_NAME} PUBLIC 
     Eigen3::Eigen
-    interface
 )
 
 message(build shared library)
 
 
-# 添加可执行文件
-add_executable(cartpole_sim main.cpp)
+# 添加仿真器可执行文件
+add_executable(cartpole_simulator simulator_main.cpp)
 
-# 链接所有必要的库
+# 链接库
+target_link_libraries(cartpole_simulator PRIVATE 
+    ${PROJECT_NAME}
+    interface
+)
+
+# 保留原来的单体程序（用于测试）
+add_executable(cartpole_sim main.cpp)
 target_link_libraries(cartpole_sim PRIVATE 
     ${PROJECT_NAME}
     controller
@@ -53,7 +59,7 @@ install(TARGETS ${PROJECT_NAME}
     ARCHIVE DESTINATION lib
 )
 
-install(TARGETS cartpole_sim
+install(TARGETS cartpole_simulator cartpole_sim
     RUNTIME DESTINATION bin
 )
 
