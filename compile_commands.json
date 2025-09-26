@@ -1,0 +1,20 @@
+[
+{
+  "directory": "/home/ming/cartpole_sim/build",
+  "command": "/usr/bin/c++ -Dcartpolesim_EXPORTS -I/usr/include/eigen3 -I/home/ming/cartpole_sim/include -std=gnu++14 -fPIC -o CMakeFiles/cartpolesim.dir/src/data.cpp.o -c /home/ming/cartpole_sim/src/data.cpp",
+  "file": "/home/ming/cartpole_sim/src/data.cpp",
+  "output": "CMakeFiles/cartpolesim.dir/src/data.cpp.o"
+},
+{
+  "directory": "/home/ming/cartpole_sim/build",
+  "command": "/usr/bin/c++ -Dcartpolesim_EXPORTS -I/usr/include/eigen3 -I/home/ming/cartpole_sim/include -std=gnu++14 -fPIC -o CMakeFiles/cartpolesim.dir/src/engine.cpp.o -c /home/ming/cartpole_sim/src/engine.cpp",
+  "file": "/home/ming/cartpole_sim/src/engine.cpp",
+  "output": "CMakeFiles/cartpolesim.dir/src/engine.cpp.o"
+},
+{
+  "directory": "/home/ming/cartpole_sim/build",
+  "command": "/usr/bin/c++  -I/usr/include/eigen3 -I/home/ming/cartpole_sim/include -std=gnu++14 -Wall -Wextra -pedantic -o CMakeFiles/cartpole_sim.dir/main.cpp.o -c /home/ming/cartpole_sim/main.cpp",
+  "file": "/home/ming/cartpole_sim/main.cpp",
+  "output": "CMakeFiles/cartpole_sim.dir/main.cpp.o"
+}
+]

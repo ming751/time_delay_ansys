@@ -1,0 +1,11 @@
+build/
+**/build/
+**/.cache/
+.cache/
+.cache/**
+# IPC FIFOs and runtime artifacts
+ipc/
+*.fifo
+
+# Local binaries in project root
+control_simulator
